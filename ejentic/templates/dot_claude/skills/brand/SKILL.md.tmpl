@@ -1,0 +1,67 @@
+---
+name: brand
+description: ${brand_name}'s brand guidelines. Invoke BEFORE producing any external-facing artifact (deck, memo, one-pager, dashboard, email, social post, landing page).
+---
+
+# ${brand_name} brand skill
+
+Every artifact that a user, customer, partner, board member, or other
+external audience will see must follow these guidelines. Internal-only
+working files (raw notes, scratch models) are exempt.
+
+The machine-readable companion is [brand.json](brand.json) — any code that
+generates PowerPoint, charts, dashboards, or styled documents should read
+values from it rather than hardcoding.
+
+## When to invoke
+
+Trigger verbs: *draft, write, design, produce, generate, compose, prepare,
+ship, publish, send, create.*
+
+Trigger nouns: *deck, slide, one-pager, memo, brief, email, newsletter,
+landing page, dashboard, chart, graphic, social post, press release,
+announcement, proposal, pitch.*
+
+If any apply to an **external-facing** artifact, read this skill first and
+run the delivery checklist below.
+
+## Tone of voice
+
+_Fill in for ${brand_name}:_
+
+- Voice (e.g. confident, warm, expert, irreverent): _TBD_
+- Person (first/second/third): _TBD_
+- Reading level: _TBD_
+- Words we use: _TBD_
+- Words we never use: _TBD_
+
+## Colors
+
+See `brand.json → colors`. Use the primary color for emphasis and headlines,
+the text color for body, the background color for surfaces. Use secondary
+colors sparingly, as accents. Charts use `chart_series_order` in order.
+
+## Typography
+
+See `brand.json → typography`. Respect platform-specific mappings
+(headlines / body / web / desktop / slides / email).
+
+## Logo
+
+See `brand.json → logo`. Observe the exclusion zone. Use `white` logo on
+dark backgrounds, `master` on light. Never stretch or recolor.
+
+## Tagline and hashtag
+
+See `brand.json → tagline` and `brand.json → hashtag`.
+
+## Delivery checklist (run before shipping)
+
+1. Colors match `brand.json` (primary for headlines, approved palette only).
+2. Fonts match platform mapping in `brand.json`.
+3. Logo is present, correct variant, with exclusion zone respected.
+4. Tone matches the "Tone of voice" section above.
+5. Tagline and/or hashtag included where appropriate.
+6. No placeholder text left in the artifact.
+7. Date and source filenames stamped inside the artifact.
+8. Spell-checked. Names of people, products, and competitors are correct.

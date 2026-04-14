@@ -1,0 +1,150 @@
+# ${org_name} — Workspace Guide
+
+You are operating inside ${org_name}'s **${domain}** workspace, scaffolded by
+[ejentic](https://github.com/). This file is loaded into every Claude Code
+session and every subagent invocation in this repo. Treat its conventions as
+non-negotiable unless the user overrides them in conversation.
+
+## Org context
+
+> _Fill in below as facts are established. Update via the KB (`kb_add` with
+> tag `org-context`) when they change._
+
+- **Organization**: ${org_name}
+- **Domain**: ${domain}
+- **Stage**: _TBD_
+- **Reporting currency**: ${reporting_currency}
+- **Fiscal calendar**: _TBD (calendar year unless stated otherwise)_
+- **Headcount**: _TBD_
+- **Primary stakeholders**: _TBD_
+
+When you need org facts, **`kb_search` first** with `tag: org-context` before
+assuming. If the answer isn't there, ask the user and persist the answer.
+
+## Directory conventions
+
+| Path | Purpose | Read | Write |
+|---|---|---|---|
+| `sources/` | Ground-truth working files agents OPEN during a task. Gitignored. | yes | **no** |
+| `context/inbox/` | Reference material to be digested into the KB via `/ingest-context`. | yes | yes — user drops files |
+| `context/ingested/` | Optional archive of previously ingested context files. | yes | yes — for archival |
+| `docs/` | Committed specs and architecture notes. | yes | yes — when user asks |
+| `outputs/decks/` | Generated presentations. | yes | yes — `YYYY-MM-DD_<topic>.pptx` |
+| `outputs/memos/` | Memos, summaries, narratives. | yes | yes — `YYYY-MM-DD_<topic>.md` |
+| `outputs/reports/` | Generated reports, models, dashboards. | yes | yes — `YYYY-MM-DD_<topic>.<ext>` |
+| `memory/kb.sqlite` | Shared knowledge base (committed). | via `kb_*` tools only | via `kb_*` tools only |
+| `.claude/agents/` | Subagent definitions. | yes | only when user asks to add/edit agents |
+| `.claude/skills/` | Skill playbooks. | yes | only when user asks to add/edit skills |
+| `.claude/commands/` | Slash command definitions. | yes | only when user asks to add/edit commands |
+
+**Never write to `sources/`.** It is the system of record for inputs. Derived
+artifacts go to `outputs/`. Insights and decisions go to the KB.
+
+### `sources/` vs `context/` vs `outputs/`
+
+- **`sources/`** — files agents OPEN during a task as ground truth. Live data,
+  authoritative records. Never paste contents verbatim into KB or outputs.
+- **`context/`** — knowledge that gets DIGESTED into the KB and retrieved as
+  memories. Reports, competitor profiles, glossaries, meeting notes, specs.
+  Drop new material in `context/inbox/` and run `/ingest-context`.
+- **`outputs/`** — derived artifacts. Stamp every file with date + source
+  filenames.
+
+## Knowledge Base protocol
+
+The KB is the cross-session, cross-agent source of truth. It's wired in via
+the `kb` MCP server (`mcp__kb__*` tools). Subagents inherit these tools
+automatically.
+
+### Before each task
+Call `kb_search` with the most relevant tags and a natural-language query.
+Examples:
+
+- Building anything → `kb_search("<topic>", tags_any=["decision","assumption"])`
+- External-facing artifact → `kb_search("brand voice audience", tags_any=["org-context"])`
+- Competitor question → `kb_search("competitor <name>", tags_any=["competitor"])`
+
+If the search returns nothing useful, fall back to reading `sources/` or
+`docs/` directly.
+
+### After each task
+Summarize what changed, what was decided, and what assumptions you used. Then
+`kb_add` with descriptive tags.
+
+```python
+kb_add(
+    content="Decision: ship the feature behind a kill-switch for week 1. "
+            "Rationale: unknown blast radius on paid plans. Reviewer: user.",
+    tags=["decision","risk","period:q2-2026"],
+    source="outputs/memos/2026-04-10_launch-plan.md",
+    agent="example-agent",
+)
+```
+
+**Rules for what to write:**
+- Agent-summarized notes only — never raw file dumps.
+- One memory = one fact, decision, or coherent paragraph. Don't pile.
+- Always include period and scope tags where applicable.
+- Always include `source=` if the memory derives from a file.
+
+### Tag taxonomy (generic; extend per domain)
+
+| Namespace | Examples |
+|---|---|
+| **Type** | `decision`, `assumption`, `kpi`, `risk`, `note`, `context`, `org-context`, `architecture` |
+| **Period** | `period:q3-2026`, `period:fy-2025`, `period:ytd-2026` |
+| **Topic** | `industry`, `competitor`, `product`, `team`, `customer`, `regulatory`, `glossary`, `meeting`, `partner`, `legal`, `tech` |
+| **Entity** | `competitor:<name>`, `customer:<name>`, `partner:<name>`, `person:<name>` |
+| **Scope** | `project:<name>`, `campaign:<name>`, `workstream:<name>` |
+| **Source type** | `source-type:report`, `source-type:notes`, `source-type:spec`, `source-type:transcript` |
+| **Deliverable** | `deliverable:<artifact>` |
+
+Add new tags as needed but keep namespaces consistent. A new namespace
+requires a CLAUDE.md update.
+
+## Updating context: the `/ingest-context` command
+
+When the user drops new reference material in `context/inbox/` (or commits
+specs to `docs/`), they run `/ingest-context` to digest it into the KB. See
+[.claude/commands/ingest-context.md](.claude/commands/ingest-context.md) for
+the full procedure. It is idempotent.
+
+## Output naming
+
+- `outputs/decks/YYYY-MM-DD_<topic>.pptx`
+- `outputs/memos/YYYY-MM-DD_<topic>.md`
+- `outputs/reports/YYYY-MM-DD_<topic>.<ext>`
+
+Stamp date and source filenames **inside** every artifact for auditability.
+
+## Subagents
+
+Agent definitions live in `.claude/agents/`. Every agent shares the same KB.
+See the per-file frontmatter (`description:`) for when each is auto-routed.
+
+The scaffold ships one generic `example-agent` — replace it with real
+domain agents by copying the file.
+
+## Brand: every external-facing output uses the ${brand_name} brand skill
+
+Every artifact that a user, customer, board member, partner, employee, or
+other external audience will see must follow ${brand_name}'s brand
+guidelines — colors, typography, tone, logo, tagline. The full guideline
+lives in the [`brand`](.claude/skills/brand/SKILL.md) skill, with a
+machine-readable companion at [`brand.json`](.claude/skills/brand/brand.json)
+for any code that generates pptx, charts, dashboards, or styled documents.
+
+**Read the brand skill before producing decks, memos, one-pagers, dashboards,
+emails, or social posts.** Run the brand checklist before delivery.
+Internal-only working files (raw notes, scratch models) are exempt.
+
+## Non-negotiables
+
+1. `memory/kb.sqlite` is committed to git. Treat it as a versioned source of
+   truth. Writes will ship in the next commit.
+2. `sources/` is gitignored. Do not paste source contents into the KB or
+   outputs verbatim — always summarize.
+3. Never invent. If the KB and `sources/` disagree, trust `sources/` and
+   update the KB.
+4. Stamp every output with date and source filenames.
+5. Brand guidelines apply to every external-facing artifact.

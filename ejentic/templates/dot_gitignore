@@ -1,0 +1,13 @@
+sources/
+outputs/
+__pycache__/
+*.pyc
+.venv/
+venv/
+node_modules/
+.DS_Store
+*.egg-info/
+
+# KEEP memory/kb.sqlite tracked — it's the shared team memory.
+!memory/
+!memory/**

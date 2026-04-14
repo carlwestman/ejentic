@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ejentic"
+version = "0.1.0"
+description = "Scaffold an agent organization with shared KB, MCP memory, skills, and domain agents for Claude Code."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Carl Westman" }]
+license = { text = "MIT" }
+keywords = ["claude-code", "mcp", "agents", "scaffold", "knowledge-base"]
+
+[project.scripts]
+ejentic = "ejentic.__main__:main"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+include = ["ejentic*"]
+
+[tool.setuptools.package-data]
+ejentic = ["templates/**/*", "templates/**/.*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+norecursedirs = ["ejentic/templates", ".venv", "build", "dist"]

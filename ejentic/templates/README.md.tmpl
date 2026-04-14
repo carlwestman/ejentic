@@ -1,0 +1,55 @@
+# ${org_name}
+
+An agent-organization workspace for Claude Code, scaffolded by [ejentic](https://github.com/).
+
+Domain: **${domain}** · Reporting currency: **${reporting_currency}**
+
+## What this is
+
+A workspace where a team of Claude Code subagents collaborate on ${domain}
+work, sharing a single persistent knowledge base. Memory, skills, slash
+commands, brand, and ingestion are all wired up. You add the agents and
+domain-specific skills.
+
+## Quickstart
+
+```bash
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python scripts/bootstrap_kb.py
+python scripts/smoke_test.py
+```
+
+Then open the folder in Claude Code. The `mcp__kb__*` tools should be
+available automatically (via `.mcp.json`).
+
+## Layout
+
+| Path | Purpose |
+|---|---|
+| `CLAUDE.md` | Workspace guide loaded into every session. Start here. |
+| `.claude/agents/` | Subagent definitions. |
+| `.claude/skills/` | Reusable playbooks, including the brand skill. |
+| `.claude/commands/` | Slash commands, including `/ingest-context`. |
+| `mcp_servers/kb/` | Local SQLite + FTS + vector MCP server. |
+| `memory/kb.sqlite` | Shared KB — **committed** to git. |
+| `sources/` | Ground-truth inputs — **gitignored**. |
+| `context/inbox/` | Drop reference material here, then run `/ingest-context`. |
+| `docs/` | Specs and architecture notes — committed. |
+| `outputs/` | Generated artifacts — gitignored. |
+| `scripts/` | Bootstrap and smoke-test utilities. |
+
+## Customize
+
+1. Edit `CLAUDE.md` — fill in any TBD org facts.
+2. Edit `.claude/skills/brand/brand.json` — real colors, fonts, tagline.
+3. Replace `.claude/agents/example-agent.md` with your real domain agents.
+4. Replace `.claude/skills/example-skill/SKILL.md` with real skills.
+5. Drop reference material in `context/inbox/` and run `/ingest-context`.
+
+## Principles
+
+- **Memory is the backbone.** Every agent reads and writes the same KB.
+- **Sources are ground truth, outputs are derived, context is digested.**
+- **Summaries only in the KB — never raw dumps.**
+- **Brand-aware outputs by default.**

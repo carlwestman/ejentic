@@ -1,0 +1,19 @@
+# Python build/runtime artifacts
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+
+# Editor / tooling
+.vscode/
+.idea/
+.DS_Store
+
+# Claude Code local session state
+.claude/
+
+# Never accidentally commit a generated project sitting in the repo
+/demo/
